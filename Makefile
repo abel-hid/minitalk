@@ -6,72 +6,64 @@
 #    By: abel-hid <marvin@42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2023/01/01 16:16:30 by abel-hid          #+#    #+#              #
-#    Updated: 2023/01/01 16:16:34 by abel-hid         ###   ########.fr        #
+#    Updated: 2026/12/02 12:00:00 by abel-hid         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
+# ---------------------------------------------------------------- programs --
+SERVER			= server
+CLIENT			= client
+SERVER_BONUS	= server_bonus
+CLIENT_BONUS	= client_bonus
 
-CLIENT	=	client
-SERVER	=	server
+# --------------------------------------------------------------- compiler --
+CC				= cc
+CFLAGS			= -Wall -Wextra -Werror
+INCLUDES		= -I include
+RM				= rm -rf
 
-C	=	client_bonus
-S	=	server_bonus
+# ---------------------------------------------------------------- sources --
+OBJ_DIR			= obj
+HEADERS			= include/minitalk.h include/minitalk_bonus.h
 
-SRC_C	=	client.c\
-			utils.c\
+UTILS_SRC		= src/utils.c
+SERVER_SRC		= src/server.c $(UTILS_SRC)
+CLIENT_SRC		= src/client.c $(UTILS_SRC)
+SERVER_B_SRC	= bonus/server_bonus.c $(UTILS_SRC)
+CLIENT_B_SRC	= bonus/client_bonus.c $(UTILS_SRC)
 
-SRC_S	=	server.c \
-			utils.c
+SERVER_OBJ		= $(SERVER_SRC:%.c=$(OBJ_DIR)/%.o)
+CLIENT_OBJ		= $(CLIENT_SRC:%.c=$(OBJ_DIR)/%.o)
+SERVER_B_OBJ	= $(SERVER_B_SRC:%.c=$(OBJ_DIR)/%.o)
+CLIENT_B_OBJ	= $(CLIENT_B_SRC:%.c=$(OBJ_DIR)/%.o)
 
-
-BONUS_SRC_C = client_bonus.c\
-				utils.c\
-				utils2.c\
-
-BONUS_SRC_S = server_bonus.c \
-				utils.c\
-				utils2.c\
-
-
-C_OBJECTS = $(SRC_C:.c=.o)
-S_OBJECTS = $(SRC_S:.c=.o)
-
-BONUS_C_OBJECTS = $(BONUS_SRC_C:.c=.o)
-BONUS_S_OBJECTS = $(BONUS_SRC_S:.c=.o)
-
-
-CC = cc
-RM = rm -f
-CFLAGS = -Wall -Wextra -Werror
-
+# ------------------------------------------------------------------ rules --
 all: $(SERVER) $(CLIENT)
 
+bonus: $(SERVER_BONUS) $(CLIENT_BONUS)
 
-$(SERVER): $(S_OBJECTS)
-		$(CC) $(CFLAGS) $(S_OBJECTS) -o $(SERVER)
+$(SERVER): $(SERVER_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
 
-$(CLIENT): $(C_OBJECTS)
-		$(CC) $(CFLAGS) $(C_OBJECTS) -o $(CLIENT)
+$(CLIENT): $(CLIENT_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
 
+$(SERVER_BONUS): $(SERVER_B_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
 
-bonus : $(S) $(C)
+$(CLIENT_BONUS): $(CLIENT_B_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
 
- $(S): $(BONUS_S_OBJECTS)
-	$(CC) $(CFLAGS) $(BONUS_S_OBJECTS) -o $(S)
-
-$(C): $(BONUS_C_OBJECTS)
-	$(CC) $(CFLAGS) $(BONUS_C_OBJECTS) -o $(C)
-
-%.o: %.c minitalk.h bonus_minitalk.h
-	$(CC) $(CFLAGS) -c $<
-
+$(OBJ_DIR)/%.o: %.c $(HEADERS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	$(RM) $(C_OBJECTS) $(S_OBJECTS) $(BONUS_S_OBJECTS) $(BONUS_C_OBJECTS)
+	$(RM) $(OBJ_DIR)
 
 fclean: clean
-	$(RM) $(CLIENT) $(SERVER) $(S) $(C)
+	$(RM) $(SERVER) $(CLIENT) $(SERVER_BONUS) $(CLIENT_BONUS)
 
-re: fclean $(CLIENT) $(SERVER) $(S) $(C)
+re: fclean all
 
 .PHONY: all bonus clean fclean re

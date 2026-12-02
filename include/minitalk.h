@@ -1,35 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   utils2.c                                           :+:      :+:    :+:   */
+/*   minitalk.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: abel-hid <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2023/05/09 23:36:37 by abel-hid          #+#    #+#             */
-/*   Updated: 2023/05/09 23:36:40 by abel-hid         ###   ########.fr       */
+/*   Created: 2023/01/01 16:17:06 by abel-hid          #+#    #+#             */
+/*   Updated: 2026/12/02 12:00:00 by abel-hid         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "bonus_minitalk.h"
+#ifndef MINITALK_H
+# define MINITALK_H
 
-void	ft_bzero(void *s, size_t n)
-{
-	size_t	i;
+# include <signal.h>
+# include <stdlib.h>
+# include <unistd.h>
 
-	i = 0;
-	while (i < n)
-	{
-		((char *)s)[i] = 0;
-		i++;
-	}
-}
+# define SIGNAL_DELAY 1000
 
-size_t	ft_strlen(const char *s)
-{
-	size_t	i;
+void	ft_putchar(char c);
+void	ft_putstr_fd(char *s, int fd);
+void	ft_putnbr(int nb);
+int		parse_pid(char *str);
 
-	i = 0;
-	while (s[i])
-		i++;
-	return (i);
-}
+#endif
